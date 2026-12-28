@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Corners: cards and photos 16px, buttons and fields 10px. */
+@layer base {
+  html {
+    scroll-padding-top: 88px;
+  }
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-medium tracking-[-0.02em];
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid theme("colors.leaf.DEFAULT");
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-white;
+  }
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] px-5 py-2 text-center text-[16px] font-medium transition-colors active:translate-y-px;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed border-line bg-line text-muted;
+  }
+  .btn-main {
+    @apply btn bg-leaf text-white hover:bg-leaf-dark;
+  }
+  .btn-plain {
+    @apply btn border border-field bg-white hover:border-leaf hover:bg-leaf-soft;
+  }
+  .link {
+    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+  .label {
+    @apply mb-1.5 block text-[14px] font-medium text-muted;
+  }
+  /* 16px text stops iPhones zooming in when a field is tapped */
+  .input {
+    @apply block min-h-[46px] w-full rounded-[10px] border border-field bg-white px-3.5 py-2 text-[16px];
+  }
+  .input[aria-invalid="true"] {
+    @apply border-2 border-danger;
+  }
+  .error {
+    @apply mt-1.5 text-[15px] text-danger;
+  }
+  /* Heading used by Photo Studio, Rescuers and Validation */
+  .page-title {
+    @apply mt-2 text-[30px] font-normal leading-[1.12] tracking-[-0.035em] md:text-[36px];
+  }
+  .card-title {
+    @apply text-[19px] font-medium;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateY(-40px);
+  }
+  to {
+    transform: translateY(640px);
+  }
+}
+@keyframes burst {
+  from {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--x), var(--y)) scale(1);
+    opacity: 0;
+  }
+}
+.rise {
+  animation: rise 280ms ease-out;
+}
+.grow {
+  animation: grow 600ms ease-out;
+}
+.scan {
+  animation: scan 700ms ease-in-out both;
+}
+.burst {
+  animation: burst 850ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .scan,
+  .burst {
+    display: none;
+  }
+}

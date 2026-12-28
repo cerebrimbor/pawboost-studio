@@ -1,0 +1,22 @@
+# Never commit raw competition datasets (per PetFinder.my AI Fur Good rules)
+data/
+*.csv
+*.zip
+
+# Node / Next.js / Vercel / Third-party ORT WASM binaries (auto-copied on postinstall)
+node_modules/
+.next/
+out/
+.vercel/
+.taste-skill-history.json
+public/ort/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+exported_models/
+.ipynb_checkpoints/
+
+# Old files replaced in the redesign, safe to delete
+_to_delete/

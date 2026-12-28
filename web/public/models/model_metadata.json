@@ -1,0 +1,592 @@
+{
+  "project": "PawBoost Studio \u2014 PetFinder.my AI Fur Good",
+  "generated_at_utc": "2026-12-28T04:38:06Z",
+  "total_onnx_size_kb": 14.0,
+  "inference_cost_per_1k_users_usd": 0.0,
+  "urgency_model": {
+    "dataset": "petfinder-adoption-prediction (train.csv)",
+    "n_samples": 14993,
+    "positive_rate": 0.2799,
+    "target_definition": "AdoptionSpeed == 4 (Not adopted within 100 days)",
+    "onnx_file": "urgency_model.onnx",
+    "onnx_size_kb": 13.8,
+    "onnx_parity_max_diff": 7e-08,
+    "features": [
+      "is_cat",
+      "log_age",
+      "is_baby",
+      "is_senior",
+      "is_mixed_breed",
+      "gender_female",
+      "gender_mixed",
+      "color_count",
+      "maturity_size",
+      "fur_length",
+      "vaccinated_yes",
+      "dewormed_yes",
+      "sterilized_yes",
+      "medical_unsure_count",
+      "health_injury",
+      "log_quantity",
+      "log_fee",
+      "has_fee",
+      "is_klang_valley"
+    ],
+    "feature_labels": {
+      "is_cat": "Species (Cat vs Dog)",
+      "log_age": "Age (log months)",
+      "is_baby": "Puppy / Kitten (<=3m)",
+      "is_senior": "Senior Pet (5+ yrs)",
+      "is_mixed_breed": "Mixed Breed",
+      "gender_female": "Female",
+      "gender_mixed": "Mixed-Gender Group",
+      "color_count": "Coat Color Variety",
+      "maturity_size": "Adult Size",
+      "fur_length": "Fur Length",
+      "vaccinated_yes": "Vaccinated",
+      "dewormed_yes": "Dewormed",
+      "sterilized_yes": "Spayed / Neutered",
+      "medical_unsure_count": "Unknown Medical History",
+      "health_injury": "Injury / Medical Condition",
+      "log_quantity": "Litter / Group Size",
+      "log_fee": "Adoption Fee (log RM)",
+      "has_fee": "Has Adoption Fee",
+      "is_klang_valley": "Klang Valley (KL / Selangor)"
+    },
+    "scaler_mean": [
+      0.457614,
+      1.784975,
+      0.530381,
+      0.039418,
+      0.584673,
+      0.48536,
+      0.145401,
+      1.994531,
+      1.862002,
+      1.467485,
+      0.393384,
+      0.560061,
+      0.20683,
+      0.364437,
+      0.034349,
+      0.862091,
+      0.67934,
+      0.155406,
+      0.837658
+    ],
+    "scaler_scale": [
+      0.4982,
+      1.020076,
+      0.499076,
+      0.194588,
+      0.492778,
+      0.499786,
+      0.352505,
+      0.768708,
+      0.547941,
+      0.59905,
+      0.488501,
+      0.49638,
+      0.405032,
+      0.855564,
+      0.182125,
+      0.355822,
+      1.654078,
+      0.362291,
+      0.368765
+    ],
+    "linear_coef": [
+      0.084687,
+      0.292851,
+      -0.366782,
+      -0.144839,
+      0.239356,
+      0.089596,
+      -0.008358,
+      -0.048859,
+      -0.028431,
+      -0.206578,
+      0.079215,
+      -0.114866,
+      0.135093,
+      0.126577,
+      0.052305,
+      0.316913,
+      -0.097108,
+      0.149771,
+      -0.142385
+    ],
+    "linear_intercept": -1.055113,
+    "benchmarks": [
+      {
+        "model": "Prior Baseline (Dummy)",
+        "roc_auc": 0.4998,
+        "brier_score": 0.2016,
+        "cv_time_sec": 0.03,
+        "deployed": false
+      },
+      {
+        "model": "Logistic Regression (L2)",
+        "roc_auc": 0.6985,
+        "brier_score": 0.182,
+        "cv_time_sec": 0.32,
+        "deployed": false
+      },
+      {
+        "model": "Neural MLP (ONNX Browser Export)",
+        "roc_auc": 0.7254,
+        "brier_score": 0.1761,
+        "cv_time_sec": 12.52,
+        "deployed": true
+      },
+      {
+        "model": "Random Forest (200 trees)",
+        "roc_auc": 0.7328,
+        "brier_score": 0.1746,
+        "cv_time_sec": 5.71,
+        "deployed": false
+      },
+      {
+        "model": "Gradient Boosting (Benchmark)",
+        "roc_auc": 0.7347,
+        "brier_score": 0.1736,
+        "cv_time_sec": 17.17,
+        "deployed": false
+      },
+      {
+        "model": "LightGBM (Benchmark)",
+        "roc_auc": 0.7366,
+        "brier_score": 0.1729,
+        "cv_time_sec": 4.73,
+        "deployed": false
+      }
+    ],
+    "multi_seed_cv": [
+      {
+        "seed": 42,
+        "roc_auc": 0.7254,
+        "brier_score": 0.1761
+      },
+      {
+        "seed": 1,
+        "roc_auc": 0.7289,
+        "brier_score": 0.1752
+      },
+      {
+        "seed": 2,
+        "roc_auc": 0.7237,
+        "brier_score": 0.1763
+      }
+    ],
+    "ablation_22f_vs_19f": {
+      "full_22f_roc_auc": 0.7424,
+      "full_22f_brier": 0.1722,
+      "anti_gaming_19f_roc_auc": 0.7254,
+      "anti_gaming_19f_brier": 0.1761,
+      "auc_delta": -0.017,
+      "dropped_features": [
+        "log_photo_amt",
+        "log_desc_len",
+        "desc_has_medical_need"
+      ]
+    },
+    "calibration": [
+      {
+        "bin": "0\u201312%",
+        "count": 2552,
+        "predicted": 0.0901,
+        "actual": 0.0858
+      },
+      {
+        "bin": "12\u201325%",
+        "count": 4912,
+        "predicted": 0.1834,
+        "actual": 0.17
+      },
+      {
+        "bin": "25\u201337%",
+        "count": 3068,
+        "predicted": 0.3101,
+        "actual": 0.3201
+      },
+      {
+        "bin": "37\u201350%",
+        "count": 2477,
+        "predicted": 0.4347,
+        "actual": 0.4199
+      },
+      {
+        "bin": "50\u201362%",
+        "count": 1470,
+        "predicted": 0.5537,
+        "actual": 0.5517
+      },
+      {
+        "bin": "62\u201375%",
+        "count": 471,
+        "predicted": 0.6682,
+        "actual": 0.586
+      },
+      {
+        "bin": "75\u201387%",
+        "count": 42,
+        "predicted": 0.7827,
+        "actual": 0.7857
+      },
+      {
+        "bin": "87\u2013100%",
+        "count": 1,
+        "predicted": 0.9038,
+        "actual": 1.0
+      }
+    ],
+    "subgroups": [
+      {
+        "group": "Dogs",
+        "count": 8132,
+        "actual_rate": 0.2969,
+        "predicted_rate": 0.3069,
+        "roc_auc": 0.7365,
+        "brier": 0.1787
+      },
+      {
+        "group": "Cats",
+        "count": 6861,
+        "actual_rate": 0.2599,
+        "predicted_rate": 0.2661,
+        "roc_auc": 0.7089,
+        "brier": 0.173
+      },
+      {
+        "group": "Puppies / Kittens (<=3m)",
+        "count": 7952,
+        "actual_rate": 0.1846,
+        "predicted_rate": 0.1954,
+        "roc_auc": 0.6852,
+        "brier": 0.1398
+      },
+      {
+        "group": "Young Adults (4\u201324m)",
+        "count": 5500,
+        "actual_rate": 0.3915,
+        "predicted_rate": 0.3939,
+        "roc_auc": 0.6593,
+        "brier": 0.2206
+      },
+      {
+        "group": "Older Pets (25m+)",
+        "count": 1541,
+        "actual_rate": 0.3738,
+        "predicted_rate": 0.3901,
+        "roc_auc": 0.7136,
+        "brier": 0.2044
+      },
+      {
+        "group": "0 Photos",
+        "count": 341,
+        "actual_rate": 0.6246,
+        "predicted_rate": 0.3178,
+        "roc_auc": 0.6525,
+        "brier": 0.3185
+      },
+      {
+        "group": "1\u20133 Photos",
+        "count": 8104,
+        "actual_rate": 0.3064,
+        "predicted_rate": 0.2929,
+        "roc_auc": 0.7216,
+        "brier": 0.1856
+      },
+      {
+        "group": "4+ Photos",
+        "count": 6548,
+        "actual_rate": 0.2292,
+        "predicted_rate": 0.2809,
+        "roc_auc": 0.7385,
+        "brier": 0.1569
+      },
+      {
+        "group": "Klang Valley (KL/Selangor)",
+        "count": 12559,
+        "actual_rate": 0.2663,
+        "predicted_rate": 0.2753,
+        "roc_auc": 0.7217,
+        "brier": 0.1719
+      },
+      {
+        "group": "Outside Klang Valley",
+        "count": 2434,
+        "actual_rate": 0.3505,
+        "predicted_rate": 0.355,
+        "roc_auc": 0.7216,
+        "brier": 0.1974
+      }
+    ],
+    "feature_importance": [
+      {
+        "feature": "log_age",
+        "label": "Age (log months)",
+        "importance": 0.2548,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.2929
+      },
+      {
+        "feature": "is_baby",
+        "label": "Puppy / Kitten (<=3m)",
+        "importance": 0.1495,
+        "direction": "reduces_urgency",
+        "log_odds_coef": -0.3668
+      },
+      {
+        "feature": "log_quantity",
+        "label": "Litter / Group Size",
+        "importance": 0.1053,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.3169
+      },
+      {
+        "feature": "is_cat",
+        "label": "Species (Cat vs Dog)",
+        "importance": 0.1027,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.0847
+      },
+      {
+        "feature": "fur_length",
+        "label": "Fur Length",
+        "importance": 0.061,
+        "direction": "reduces_urgency",
+        "log_odds_coef": -0.2066
+      },
+      {
+        "feature": "maturity_size",
+        "label": "Adult Size",
+        "importance": 0.0563,
+        "direction": "reduces_urgency",
+        "log_odds_coef": -0.0284
+      },
+      {
+        "feature": "medical_unsure_count",
+        "label": "Unknown Medical History",
+        "importance": 0.0538,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.1266
+      },
+      {
+        "feature": "is_mixed_breed",
+        "label": "Mixed Breed",
+        "importance": 0.0532,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.2394
+      },
+      {
+        "feature": "log_fee",
+        "label": "Adoption Fee (log RM)",
+        "importance": 0.0379,
+        "direction": "reduces_urgency",
+        "log_odds_coef": -0.0971
+      },
+      {
+        "feature": "is_klang_valley",
+        "label": "Klang Valley (KL / Selangor)",
+        "importance": 0.0354,
+        "direction": "reduces_urgency",
+        "log_odds_coef": -0.1424
+      },
+      {
+        "feature": "sterilized_yes",
+        "label": "Spayed / Neutered",
+        "importance": 0.0283,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.1351
+      },
+      {
+        "feature": "dewormed_yes",
+        "label": "Dewormed",
+        "importance": 0.0164,
+        "direction": "reduces_urgency",
+        "log_odds_coef": -0.1149
+      },
+      {
+        "feature": "gender_female",
+        "label": "Female",
+        "importance": 0.0108,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.0896
+      },
+      {
+        "feature": "color_count",
+        "label": "Coat Color Variety",
+        "importance": 0.0099,
+        "direction": "reduces_urgency",
+        "log_odds_coef": -0.0489
+      },
+      {
+        "feature": "health_injury",
+        "label": "Injury / Medical Condition",
+        "importance": 0.0098,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.0523
+      },
+      {
+        "feature": "vaccinated_yes",
+        "label": "Vaccinated",
+        "importance": 0.0076,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.0792
+      },
+      {
+        "feature": "gender_mixed",
+        "label": "Mixed-Gender Group",
+        "importance": 0.0033,
+        "direction": "reduces_urgency",
+        "log_odds_coef": -0.0084
+      },
+      {
+        "feature": "has_fee",
+        "label": "Has Adoption Fee",
+        "importance": 0.0031,
+        "direction": "increases_urgency",
+        "log_odds_coef": 0.1498
+      },
+      {
+        "feature": "is_senior",
+        "label": "Senior Pet (5+ yrs)",
+        "importance": 0.0009,
+        "direction": "reduces_urgency",
+        "log_odds_coef": -0.1448
+      }
+    ]
+  },
+  "pawpularity_model": {
+    "dataset": "petfinder-pawpularity-score (train.csv)",
+    "n_samples": 9912,
+    "target_mean": 38.04,
+    "target_std": 20.59,
+    "onnx_file": "pawpularity_model.onnx",
+    "onnx_size_kb": 0.2,
+    "onnx_parity_max_diff": 0.0,
+    "features": [
+      "Subject Focus",
+      "Eyes",
+      "Face",
+      "Near",
+      "Action",
+      "Accessory",
+      "Group",
+      "Collage",
+      "Human",
+      "Occlusion",
+      "Info",
+      "Blur"
+    ],
+    "intercept": 37.4149,
+    "coefficients": {
+      "Subject Focus": -1.0341,
+      "Eyes": -2.2615,
+      "Face": 2.2223,
+      "Near": 0.4412,
+      "Action": -0.245,
+      "Accessory": 1.1606,
+      "Group": 1.1848,
+      "Collage": 0.3492,
+      "Human": 0.3519,
+      "Occlusion": -0.0602,
+      "Info": -0.6625,
+      "Blur": -3.4564
+    },
+    "composition_effects": [
+      {
+        "feature": "Blur",
+        "delta_points": -3.456,
+        "prevalence_pct": 7.0
+      },
+      {
+        "feature": "Eyes",
+        "delta_points": -2.262,
+        "prevalence_pct": 77.3
+      },
+      {
+        "feature": "Face",
+        "delta_points": 2.222,
+        "prevalence_pct": 90.4
+      },
+      {
+        "feature": "Group",
+        "delta_points": 1.185,
+        "prevalence_pct": 12.9
+      },
+      {
+        "feature": "Accessory",
+        "delta_points": 1.161,
+        "prevalence_pct": 6.8
+      },
+      {
+        "feature": "Subject Focus",
+        "delta_points": -1.034,
+        "prevalence_pct": 2.8
+      },
+      {
+        "feature": "Info",
+        "delta_points": -0.663,
+        "prevalence_pct": 6.1
+      },
+      {
+        "feature": "Near",
+        "delta_points": 0.441,
+        "prevalence_pct": 86.2
+      },
+      {
+        "feature": "Human",
+        "delta_points": 0.352,
+        "prevalence_pct": 16.6
+      },
+      {
+        "feature": "Collage",
+        "delta_points": 0.349,
+        "prevalence_pct": 5.0
+      },
+      {
+        "feature": "Action",
+        "delta_points": -0.245,
+        "prevalence_pct": 1.0
+      },
+      {
+        "feature": "Occlusion",
+        "delta_points": -0.06,
+        "prevalence_pct": 17.2
+      }
+    ],
+    "benchmarks": [
+      {
+        "model": "Mean Baseline (Dummy)",
+        "rmse": 20.5919,
+        "mae": 15.4273,
+        "cv_time_sec": 0.01,
+        "deployed": false
+      },
+      {
+        "model": "Ridge Regression (ONNX Export)",
+        "rmse": 20.5931,
+        "mae": 15.4223,
+        "cv_time_sec": 0.03,
+        "deployed": true
+      },
+      {
+        "model": "Gradient Boosting Regressor",
+        "rmse": 20.6064,
+        "mae": 15.4346,
+        "cv_time_sec": 2.82,
+        "deployed": false
+      },
+      {
+        "model": "LightGBM Regressor (Benchmark)",
+        "rmse": 20.5982,
+        "mae": 15.4227,
+        "cv_time_sec": 0.67,
+        "deployed": false
+      }
+    ],
+    "honest_limitation_note": "The 12 binary composition metadata flags alone perform no better than guessing the dataset average (5-fold RMSE 20.593 vs 20.592 mean baseline). Because of this, PawBoost does NOT display a fake Pawpularity score on the PawCard; instead, it uses direct browser-side HTML5 Canvas picture measurements (sharpness, lighting, contrast, vibrancy, framing) strictly as transparent photography coaching."
+  }
+}
