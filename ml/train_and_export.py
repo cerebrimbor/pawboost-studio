@@ -585,12 +585,14 @@ def main() -> None:
             DATA_DIR / "adoption_train.csv",
             DATA_DIR / "train.csv",
             Path("/kaggle/input/petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv"),
+            Path("/kaggle/input/competitions/petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv"),
         ]
     )
     pawp_csv = find_csv(
         [
             DATA_DIR / "pawpularity_train.csv",
             Path("/kaggle/input/petfinder-ai-fur-good/petfinder-pawpularity-score/train.csv"),
+            Path("/kaggle/input/competitions/petfinder-ai-fur-good/petfinder-pawpularity-score/train.csv"),
         ]
     )
 

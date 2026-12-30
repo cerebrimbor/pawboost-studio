@@ -44,8 +44,12 @@ def build_notebook() -> None:
 
     cells.append(
         nbf.v4.new_code_cell(
-            """import json
+            """import importlib
+import json
 import re
+import subprocess
+import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -65,13 +69,27 @@ try:
 except ImportError:
     HAS_LGB = False
 
-try:
+warnings.filterwarnings("ignore", message="X does not have valid feature names")
+
+# Kaggle's image does not include onnx or onnxruntime, so install them when missing.
+def load_onnx():
+    global onnx, TensorProto, helper, numpy_helper, ort
     import onnx
     from onnx import TensorProto, helper, numpy_helper
     import onnxruntime as ort
+
+try:
+    load_onnx()
     HAS_ONNX = True
 except ImportError:
-    HAS_ONNX = False
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--retries", "0", "--timeout", "15", "onnx", "onnxruntime"], check=False, capture_output=True)
+    importlib.invalidate_caches()
+    try:
+        load_onnx()
+        HAS_ONNX = True
+    except ImportError:
+        HAS_ONNX = False
+        print("onnx could not be installed, so section 5 will be skipped. Turn on Internet in the notebook settings and run again.")
 
 print(f"LightGBM available: {HAS_LGB} | ONNX export available: {HAS_ONNX}")
 """
@@ -81,31 +99,36 @@ print(f"LightGBM available: {HAS_LGB} | ONNX export available: {HAS_ONNX}")
     cells.append(
         nbf.v4.new_markdown_cell(
             """## 1. Load PetFinder.my Starter Datasets & Exploratory Data Analysis
-Supports both Kaggle (`/kaggle/input/petfinder-ai-fur-good/...`) and local (`../data/...`) paths.
+On Kaggle, attach the competition data with **Add Input**. A local copy in `../data/` also works. Anywhere else, such as Colab, the two CSV files are downloaded from Kaggle, which needs a Kaggle login and accepted competition rules.
 """
         )
     )
 
     cells.append(
         nbf.v4.new_code_cell(
-            """def resolve_path(candidates):
-    for p in candidates:
-        path = Path(p)
+            """COMPETITION = "petfinder-ai-fur-good"
+
+def find_csv(inside_competition, local_name):
+    # Kaggle has used more than one folder layout for competition data.
+    candidates = [
+        Path("/kaggle/input") / COMPETITION / inside_competition,
+        Path("/kaggle/input/competitions") / COMPETITION / inside_competition,
+        Path("../data") / local_name,
+        Path("data") / local_name,
+    ]
+    for path in candidates:
         if path.exists():
             return path
-    raise FileNotFoundError(f"Could not find dataset in: {candidates}")
+    if Path("/kaggle/input").exists():
+        found = sorted(str(p) for p in Path("/kaggle/input").glob("*/*"))[:20]
+        raise FileNotFoundError(f"{inside_competition} not found. Attach the competition with Add Input. Folders present: {found}")
+    import kagglehub
+    return Path(kagglehub.competition_download(COMPETITION, path=inside_competition))
 
-ADOPTION_CSV = resolve_path([
-    "/kaggle/input/petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv",
-    "../data/adoption_train.csv",
-    "data/adoption_train.csv",
-])
-
-PAWPULARITY_CSV = resolve_path([
-    "/kaggle/input/petfinder-ai-fur-good/petfinder-pawpularity-score/train.csv",
-    "../data/pawpularity_train.csv",
-    "data/pawpularity_train.csv",
-])
+ADOPTION_CSV = find_csv("petfinder-adoption-prediction/train/train.csv", "adoption_train.csv")
+PAWPULARITY_CSV = find_csv("petfinder-pawpularity-score/train.csv", "pawpularity_train.csv")
+print("Reading", ADOPTION_CSV)
+print("Reading", PAWPULARITY_CSV)
 
 df_adopt = pd.read_csv(ADOPTION_CSV)
 df_pawp = pd.read_csv(PAWPULARITY_CSV)
