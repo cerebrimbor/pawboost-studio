@@ -462,8 +462,8 @@ if HAS_ONNX:
             """## 6. Operating Cost & Margin per 1,000 Monthly Active Users
 - **Inference Cost / 1,000 MAU:** **\\$0.00** (100% browser-side JS execution of ~14.0 KB ONNX files; no WASM download, no server GPUs, no LLM APIs)
 - **Static Hosting / 1,000 MAU:** **\\$0.00** (~1.0 MB first visit = ~1 GB / 1k MAU, well inside Vercel/Cloudflare 100 GB free tier; ~$0.15/GB above free tier)
-- **Checkout Payment Fees:** **1.5% to 2.9%** depending on rail (**FPX online banking 1.5%**, **Touch 'n Go eWallet 1.8%**, **Card 2.9%**) — PawBoost keeps 0%.
-- **Expected Net Margin to Shelters:** **97.1% to 98.5%** of every ringgit donated (e.g., on RM 900 illustrative gross/1k MAU, shelters receive **RM 873.90 to RM 886.50**).
+- **Payment fees:** Billplz's published 2026 rates with 8% tax: **RM 1.25 flat for FPX** and **1.5% for e-wallets**. PawBoost Studio keeps 0%. The demo checkout shows simpler example fees.
+- **Projected share reaching shelters:** **about 91% by FPX and 98% by e-wallet**. If 1% of 1,000 visitors give (RM 145), shelters get RM 131.50 to RM 142.65. If 6% give (RM 900), they get RM 819 to RM 885.
 """
         )
     )

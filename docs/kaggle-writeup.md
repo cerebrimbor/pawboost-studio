@@ -1,93 +1,88 @@
-# PawBoost: Zero-Cost Browser ML Fundraising for PetFinder.my
+In PetFinder.my's past listings, more than one pet in four was still waiting after 100 days. Every one of those days costs food, medicine and care, and the pets who wait longest need the most help.
 
-**Tracks:** Main Track · Budget Deployment Award · Premium Feature Award  
-**License:** MIT (Code & Model Weights) · CC BY 4.0 (Writeup & Documentation)  
-**Live Demo:** `https://pawboost-studio.vercel.app`  
-**Public GitHub Repository:** https://github.com/cerebrimbor/pawboost-studio  
-**Public Kaggle Notebook:** `[INSERT PUBLIC KAGGLE NOTEBOOK URL]`
+**PawBoost Studio finds those pets early and gets them funded first.** A 14 KB model predicts who is likely to wait. Donors see who needs them and why. Pet owners chip in by turning a photo of their own pet into a collectible card. And because the AI runs on each visitor's device, it costs PetFinder.my **nothing**, whether ten people visit or a hundred thousand.
 
----
+It is live, and you can try it now:
 
-## 1. The Problem: Funding Flows to Visibility, Not Waiting Risk
+- **Site:** https://pawboost-studio.vercel.app
+- **Code (MIT):** https://github.com/cerebrimbor/pawboost-studio
+- **Notebook:** https://www.kaggle.com/code/cerebrimbor/pawboost-studio-ai-fur-good
 
-Across Malaysia, PetFinder.my connects rescuers and shelters with adopters, yet animal welfare fundraising suffers from two structural bottlenecks:
+## Two reasons to give
 
-1. **Adopter and donor attention clusters around young, photogenic pets.** In the `petfinder-adoption-prediction` dataset (14,993 historical Malaysian listings), **28.0%** of listed pets were still unadopted after 100 days (`AdoptionSpeed == 4`). Older animals, mixed-breed adult dogs, bonded pairs, injured rescues, and listings outside the Klang Valley stay in shelter care far longer—accumulating food and veterinary bills while receiving the least spontaneous visibility.
-2. **Small shelters cannot afford cloud AI bills.** Any fundraising tool powered by paid LLM APIs or GPU inference servers erodes donor margins as traffic scales.
+**"This pet needs me."** The Priority page puts the pet who needs help most at the top and says why in one plain sentence. Donors see what their money buys, item by item, from vaccinations to surgery. They pick an amount, pay by FPX, Touch 'n Go or card, and see the fee before they confirm. Money already raised never changes a pet's place, so a popular pet can't push a forgotten one down.
 
-**PawBoost** solves both problems with a purely digital, zero-inference-cost fundraising system that runs real machine learning **directly inside the visitor's browser** (~14.0 KB of ONNX weights executed by a 163-line plain JavaScript runner—no 6 MB WebAssembly runtime, no API keys, and ~$0.8–1.0 MB first page load).
+**"I want that card."** Plenty of pet owners never open a donation page, but they love showing off their own cat. In the Photo Studio they upload a photo, get instant tips to improve it, and watch it become a PawCard in one of three finishes. The preview is free. A gift of RM 5 or more unlocks the full-size card, and the money goes to a rescue pet they choose. That brings in people ordinary donation pages miss, and each card they share can bring more.
 
----
+PawBoost Studio keeps 0%. At launch, payments go through a Malaysian gateway straight to PetFinder.my or a verified shelter account.
 
-## 2. How Money Flows (Who Pays & Where Funds Go)
+**In this demo,** checkout and payouts are simulated, the pets and shelters are examples, and new listings last until you reload. The model scoring, photo checks, card maker and abuse checks are all real and run live on whatever you enter.
 
-PawBoost combines two complementary digital fundraising engines with transparent fee disclosure before checkout:
+## A model that earns its place
 
-1. **Priority Shelter Sponsorship (Direct Micro-Donations):**  
-   Donors open the **Priority** queue, where rescue listings are ranked by predicted 100-day non-adoption risk and medical urgency—never by how much money has already been raised. Each listing displays a plain-English reason (e.g., *"Older dogs usually wait longer"*) and an itemized veterinary/care budget (vaccinations, deworming, spay/neuter, urgent surgery, shelter food). Donors can sponsor any pet from RM 1 upward via simulated **FPX online banking (1.5% fee)**, **Touch 'n Go eWallet (1.8% fee)**, or **Card (2.9% fee)**.
-2. **PawCard Photo Studio (Optional Pet-Owner Upgrade — Premium Feature):**  
-   Everyday pet owners—many of whom never browse shelter donation pages—upload a photo of their own pet to receive instant, device-local photography coaching (sharpness, lighting, contrast, vibrancy, framing) and a stylized collectible **PawCard** (Emerald, Sunset, or Midnight finish). Previewing is free with a watermark; an optional **RM 5+ donation** unlocks the clean 1080×1440 PNG download and sends **100% of net proceeds** to the rescue pet the donor chooses.
+It learned from 14,993 PetFinder.my listings to predict one thing: will this pet still be waiting after 100 days (`AdoptionSpeed == 4`)? All scores come from 5-fold cross-validation.
 
-In production, funds settle directly to PetFinder.my or verified shelter payout accounts via FPX/eWallet/Stripe; PawBoost takes a 0% platform fee.
+| Model | ROC-AUC | Brier |
+|---|---|---|
+| Same guess for every pet | 0.500 | 0.202 |
+| Logistic regression | 0.699 | 0.182 |
+| **Small neural network (used)** | **0.725** | **0.176** |
+| Random forest | 0.733 | 0.175 |
+| Gradient boosting | 0.735 | 0.174 |
+| LightGBM | 0.737 | 0.173 |
 
-### Simulated Hooks Disclosure
-- **Simulated:** Payment settlement (FPX, Touch 'n Go eWallet, Card checkout), shelter payout ledger, and the 6 curated Malaysian demonstration rescue profiles/portraits (created synthetically—no raw competition photos or dataset rows are redistributed, and live PetFinder.my endpoints are never scraped).
-- **Real & Live:** All ML urgency scoring, probability calibration, HTML5 Canvas photo analysis, 64-bit perceptual photo hashing (`dHash`), anti-abuse validation, and 1080×1440 PawCard rendering run live on any fresh user or judge input.
+**Small on purpose.** The network gets within 0.012 of LightGBM, then exports to a 13.8 KB ONNX file that runs in 163 lines of plain TypeScript. There is no server, no WebAssembly download and no API key. It is also stable, averaging 0.726 over three random seeds.
 
----
+**Fair on purpose.** Photo count and story length would raise the score to 0.742. They would also let a rescuer climb the queue by deleting photos. I left them out, along with medical keywords, so the queue can't be gamed that way.
 
-## 3. Data Science, Validation & Honest Error Analysis
+**From risk to rescue.** The predicted risk gives up to 60 of the 100 priority points. Clear, fixed rules add up to 40 more for injury, age and being outside the Klang Valley, where pets wait longer. Anyone can read the rules, and a shelter can change them.
 
-All models are trained and validated end-to-end in the attached public Kaggle Notebook on the two PetFinder.my starter datasets.
+**Tested group by group.** Predictions stay close to what really happened for dogs, cats and both regions:
 
-### Model 1: Anti-Gaming Adoption Urgency Predictor (`petfinder-adoption-prediction`, n = 14,993)
-- **Target:** `AdoptionSpeed == 4` (still unadopted after 100 days; 28.0% positive rate).
-- **Anti-Gaming Feature Design (19 Features):** A subtle failure mode in rescue ranking is *listing gaming*: if photo count or description text feeds the urgency score, a rescuer could climb the queue by uploading zero photos or stuffing urgent keywords. We deliberately **excluded** `log_photo_amt`, `log_desc_len`, and `desc_has_medical_need`, training strictly on **19 non-gameable pet, medical, and regional attributes** (species, log-age, baby/senior indicators, mixed breed, gender, coat color count, maturity size, fur length, vaccination/deworming/sterilization status, unknown-medical count, injury flag, litter quantity, adoption fee, and Klang Valley indicator).
-- **5-Fold Stratified Cross-Validation Benchmarks (19 Features, seed 42):**
+| Group | Pets | Expected to wait | Really waited |
+|---|---|---|---|
+| Dogs | 8,132 | 31% | 30% |
+| Cats | 6,861 | 27% | 26% |
+| Klang Valley | 12,559 | 28% | 27% |
+| Outside Klang Valley | 2,434 | 36% | 35% |
+| No photo | 341 | 32% | 62% |
 
-| Model (19 Non-Gameable Features) | 5-Fold ROC-AUC | Brier Score | Role |
-| :--- | :---: | :---: | :--- |
-| Prior Baseline (Dummy) | 0.4998 | 0.2016 | Baseline |
-| Logistic Regression (L2) | 0.6985 | 0.1820 | Linear explainer |
-| **Neural MLP (64→32 ReLU)** | **0.7254** | **0.1761** | **Deployed ONNX (13.8 KB)** |
-| Random Forest (200 trees) | 0.7328 | 0.1746 | Benchmark |
-| Gradient Boosting | 0.7347 | 0.1736 | Benchmark |
-| LightGBM | 0.7366 | 0.1729 | Benchmark |
+The last row is the one big miss, and it shaped the product. Pets without a photo wait far longer than their other details suggest, so **every new listing must have a photo before it can go live.** At the high end the raw model ran a little hot (it said 67%, 59% waited), so the site shows a corrected figure.
 
-- **Multi-Seed Stability & Anti-Gaming Ablation:** Across 3 random seeds, the 19-feature Neural MLP achieves **0.7254** (seed 42), **0.7289** (seed 1), and **0.7237** (seed 2) 5-fold ROC-AUC (mean **0.7260 ± 0.0022**). Comparing against the full 22-feature MLP (`0.7424` AUC on seed 42) quantifies the exact cost of removing gameable listing features at **`-0.0170` AUC**—a worthwhile trade for incentive-compatible funding allocation.
-- **Why Neural MLP over LightGBM for Deployment:** LightGBM gains +0.011 AUC (`0.7366` vs `0.7254`), but tree ensembles require a multi-megabyte WebAssembly runtime in the browser. Exporting our 64→32 MLP as a pure `ai.onnx` graph (`Sub`, `Div`, `Gemm`, `Relu`, `Sigmoid`) produces a **13.8 KB** file verified to `7.45e-08` numerical parity against `onnxruntime` and `<1e-4` against `onnxruntime-web` via `scripts/check-parity.mjs`.
-- **Calibration & Subgroup Audit:** Out-of-fold reliability bins showed raw MLP probabilities slightly overestimating risk in the top tail; the app applies piecewise-linear calibration over bins with `n >= 50` to report realistic wait odds. Subgroup auditing across species, age buckets, photo counts, and Klang Valley vs. outside states confirms consistent discrimination, with 0-photo listings remaining the hardest cohort.
+**Only models that work get used.** I also trained one on 9,912 Pawpularity photos. It could not beat guessing the average (RMSE 20.593 against 20.592), so it does not score anyone's pet. The photo tips use direct measurements of sharpness, lighting, contrast, colour and framing instead.
 
-### Model 2: Honest Pawpularity Audit (`petfinder-pawpularity-score`, n = 9,912)
-Testing the 12 binary photo-composition flags via 5-fold K-fold CV shows that metadata flags alone perform **no better than predicting the dataset mean** (Ridge RMSE **20.5931** vs. Mean Baseline **20.5919**; GBDT **20.6064**; LightGBM **20.5982**). Rather than presenting a misleading ML score to users, PawBoost **removed Pawpularity scoring from the PawCard**. The Photo Studio instead surfaces five direct, transparent HTML5 Canvas measurements (Laplacian sharpness, exposure balance, luminance contrast, color vibrancy, and center-vs-border framing) purely as actionable photography tips, alongside a document/screenshot warning.
+## Built so donors can trust it
 
----
+Every new listing has to pass five checks before it is published:
 
-## 4. Anti-Abuse & Fraud Safeguards
+1. The goal must fit the estimated care cost, up to 2.2 times at most.
+2. Links, phone numbers and outside payment details are blocked, so money can't be steered off the site.
+3. Photos already used by another campaign are caught by image fingerprint, even if they were resized.
+4. A hidden field catches simple bots.
+5. One visit can add five campaigns at most.
 
-In the **Rescuers** campaign builder, every new listing must pass five transparent checks before publishing:
-1. **ML Budget Reasonableness:** Flags asks below RM 50 or exceeding **2.2×** the ML-estimated veterinary and care cost.
-2. **Off-Platform Solicitation Filter:** Blocks external URLs, WhatsApp/Telegram handles, crypto/casino spam, and raw bank/phone numbers (`9+` digits) so donations cannot be siphoned off-platform.
-3. **Perceptual Photo Deduplication (`dHash`):** Computes a 64-bit difference hash locally in Canvas and rejects reused photos (Hamming distance ≤ 6 bits) across existing campaigns.
-4. **Hidden Bot Honeypot:** Catches automated form-filling scripts.
-5. **Session Velocity Limit:** Caps campaign creation at 5 per visit.
+At launch, the same checks move to PetFinder.my's server, with a person approving each listing.
 
----
+## Nearly every ringgit goes to the animals
 
-## 5. Operating Cost & Margin per 1,000 Monthly Active Users
+| Per 1,000 users | Per month |
+|---|---|
+| AI inference | USD 0.00 |
+| Hosting | USD 0.00 |
 
-| Line Item | Cost per 1,000 MAU / Month | Notes |
-| :--- | :---: | :--- |
-| **AI / ML Inference** | **\$0.00** | 14.0 KB ONNX models executed in browser JS (`onnxLite.ts`) |
-| **Static Hosting & CDN** | **\$0.00** | ~1.0 MB first load ≈ 1 GB / 1k MAU (within Vercel/Cloudflare 100 GB free tier; \$0.15/GB overage) |
-| **Total Infrastructure** | **\$0.00** | Scales linearly to 100,000 MAU for ~\$0.00–\$0.40/mo |
+The whole site builds to about 2 MB of static files with no server code. A thousand first visits use about 1 GB, so a free static host covers it with plenty of room.
 
-Under conservative illustrative assumptions (4% PawCard unlock at RM 10 + 2% direct sponsorship at RM 25 per 1,000 visitors = **RM 900 gross / ~\$200 USD**), after the checkout payment fees of **1.5% to 2.9%** (FPX 1.5%, Touch 'n Go eWallet 1.8%, Card 2.9%), **97.1% to 98.5% of every ringgit reaches shelters** (RM 873.90 to RM 886.50 net; PawBoost keeps 0%).
+With nothing to pay for AI or hosting, the payment fee is the only cost left. These are projections, using Billplz's published 2026 rates with tax (RM 1.25 flat for FPX, 1.5% for e-wallets):
 
----
+| Per 1,000 users | Raised | Shelters get by e-wallet | By FPX |
+|---|---|---|---|
+| 1% give: 7 PawCards at RM 10, 3 sponsors at RM 25 | RM 145 | RM 142.65 (98%) | RM 131.50 (91%) |
+| 6% give: 40 PawCards, 20 sponsors | RM 900 | RM 885 (98%) | RM 819 (91%) |
 
-## 6. Limitations & Next Steps
+The first row uses the [1.0% of visitors who gave](https://2019.mrbenchmarks.com/numbers) across nonprofit sites in M+R's 2019 study. The second is the goal the PawCard is built to reach, by giving pet owners something they want in return. The demo's checkout shows simpler example fees.
 
-1. **Historical Label Bias:** `AdoptionSpeed == 4` reflects historical PetFinder.my listings and does not directly observe post-listing veterinary invoices; real-world launch should pair ML budget caps with clinic receipt verification for high-value surgery asks.
-2. **Client-Side State in Demo:** Published campaigns and donations live in browser memory for this hackathon demo; production integration with PetFinder.my would persist listings in their existing backend with human moderator review.
-3. **Reproducibility:** Full training code (`ml/train_and_export.py`), ONNX parity tests (`web/scripts/check-parity.mjs`), logic tests (`web/scripts/check-logic.mjs`), and MIT-licensed Next.js source are publicly available for one-command reproduction.
+## Ready to grow
+
+PetFinder.my could host this tomorrow for free. The next steps are connecting a payment gateway, agreeing care prices with a partner clinic, and retraining on recent listings. The training script, the notebook and the browser checks are all in the repo, under an MIT licence.
+
+Somewhere tonight, a dog will hear footsteps and look up. PawBoost Studio helps make sure someone is coming.

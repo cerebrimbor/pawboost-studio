@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { METHODS } from "@/lib/fees";
+import { GATEWAY_FPX_RM, GATEWAY_WALLET_PCT } from "@/lib/fees";
 import { calibrate, PAWPULARITY_FLAGS, predictPawpularity, loadEngine, type Engine } from "@/lib/onnxEngine";
 import type { ModelMetadata, PawpularityFlags } from "@/lib/types";
 import Bar from "./Bar";
@@ -13,9 +13,6 @@ const FREE_GB = 100;
 const USD_PER_EXTRA_GB = 0.15;
 const PAWCARD_RM = 10;
 const GIFT_RM = 25;
-/** The simulator uses the dearest payment method, so it never flatters the result. */
-const FEES = METHODS.map((m) => m.feePct);
-const FEE = Math.max(...FEES);
 const START_FLAGS = Object.fromEntries(
   PAWPULARITY_FLAGS.map((k) => [k, ["Subject Focus", "Eyes", "Face", "Near"].includes(k) ? 1 : 0])
 ) as unknown as PawpularityFlags;
@@ -65,8 +62,12 @@ export default function ModelEconomicsTab({ metadata }: { metadata: ModelMetadat
   const ablation = um.ablation_22f_vs_19f;
   const noPhoto = um.subgroups.find((g) => g.group === "0 Photos");
   const used = um.benchmarks.findIndex((b) => b.deployed);
-  const gross = Math.round((visitors * cardPct) / 100) * PAWCARD_RM + Math.round((visitors * giftPct) / 100) * GIFT_RM;
-  const net = gross - Math.round(gross * FEE);
+  const cards = Math.round((visitors * cardPct) / 100);
+  const gifts = Math.round((visitors * giftPct) / 100);
+  const gross = cards * PAWCARD_RM + gifts * GIFT_RM;
+  // FPX charges a flat fee per gift, so it is the dearest way to take small gifts. Lead with it, never flatter.
+  const netFpx = Math.round(gross - (cards + gifts) * GATEWAY_FPX_RM);
+  const netWallet = Math.round(gross * (1 - GATEWAY_WALLET_PCT));
   const gb = (visitors * FIRST_VISIT_MB) / 1024;
   const hosting = Math.max(0, gb - FREE_GB) * USD_PER_EXTRA_GB;
 
@@ -74,7 +75,7 @@ export default function ModelEconomicsTab({ metadata }: { metadata: ModelMetadat
     { label: "Inference cost at any scale", value: "$0.00", sub: "Runs in the visitor's browser" },
     { label: "Total ONNX payload", value: `${metadata.total_onnx_size_kb.toFixed(1)} KB`, sub: `${um.onnx_size_kb} KB + ${pm.onnx_size_kb} KB` },
     { label: "Urgency model ROC-AUC", value: ablation.anti_gaming_19f_roc_auc.toFixed(3), sub: "5-fold test. A coin flip is 0.5" },
-    { label: "Net to shelters", value: `${pct(1 - FEE, 1)}+`, sub: `Up to ${pct(1 - Math.min(...FEES), 1)}, by payment method` },
+    { label: "Net to shelters", value: "91 to 98%", sub: "FPX lowest, e-wallet highest" },
   ];
   const sliders = [
     { id: "ev-visitors", label: "Visitors a month", value: visitors, text: count(visitors), min: 1000, max: 100000, step: 1000, set: setVisitors },
@@ -85,7 +86,7 @@ export default function ModelEconomicsTab({ metadata }: { metadata: ModelMetadat
     { label: "AI inference cost", value: <>$0.00</>, sub: "No server needed" },
     { label: "Static hosting", value: <CountUpNumber value={hosting} decimals={2} prefix="$" />, sub: `About ${gb < 10 ? gb.toFixed(1) : Math.round(gb)} GB a month` },
     { label: "Raised a month", value: <CountUpNumber value={gross} prefix="RM " />, sub: "PawCards and gifts" },
-    { label: "Shelters get", value: <CountUpNumber value={net} prefix="RM " />, sub: `After the highest fee, ${pct(FEE, 1)}` },
+    { label: "Shelters get", value: <CountUpNumber value={netFpx} prefix="RM " />, sub: `By FPX. By e-wallet, RM ${count(netWallet)}` },
   ];
 
   return (
@@ -149,7 +150,8 @@ export default function ModelEconomicsTab({ metadata }: { metadata: ModelMetadat
         </div>
         <p className="mt-6 text-[14px] text-muted">
           Hosting assumes {FIRST_VISIT_MB.toFixed(1)} MB per visitor, {FREE_GB} GB free, then ${USD_PER_EXTRA_GB} per GB.
-          Check your host&apos;s current prices.
+          Check your host&apos;s current prices. Payment fees use Billplz&apos;s 2026 rates with tax: RM 1.25 a gift for FPX,
+          1.5% for e-wallets. The demo checkout shows simpler example fees.
         </p>
       </section>
 

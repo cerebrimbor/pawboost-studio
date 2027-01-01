@@ -50,7 +50,7 @@
 ### [2:05 – 2:30] Validation, $0.00 Economics & Close
 **Screen:**
 1. Click **Validation** tab.
-2. Show the 4 KPI cards (`$0.00`, `14.0 KB`, `0.725` ROC-AUC, `97.1%–98.5%` net margin), drag the **Visitors a month** slider from `5,000` to `50,000` (AI inference stays `$0.00`), and scroll briefly past the 5-fold CV table, Calibration audit, Subgroup error analysis, and honest Pawpularity table.
+2. Show the 4 KPI cards (`$0.00`, `14.0 KB`, `0.725` ROC-AUC, `91 to 98%` net to shelters), drag the **Visitors a month** slider from `5,000` to `50,000` (AI inference stays `$0.00`), and scroll briefly past the 5-fold CV table, Calibration audit, Subgroup error analysis, and honest Pawpularity table.
 
 **Narration:**
 > "Every metric comes directly from 5-fold cross-validation in our public Kaggle Notebook. Our 14 KB ONNX models run via a 163-line JavaScript runner—cutting first-visit size to under 1 MB with zero API keys and zero inference cost even at 50,000 monthly visitors. PawBoost is 100% open source under MIT. Thanks for watching!"
